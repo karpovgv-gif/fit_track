@@ -26,7 +26,9 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 	if len(dateSlise) != 3 {
 		return 0, "", duration, errors.New("Неверные данные")
 	}
-
+	if dateSlise[0] == "" {
+		return 0, "", duration, errors.New("Пустая строка")
+	}
 	steps, err := strconv.Atoi(dateSlise[0]) //Кол-во шагов
 	if err != nil || steps <= 0 {
 		return 0, "", duration, errors.New("Не получилось  преобразовать шаги")
@@ -34,8 +36,11 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 
 	s := dateSlise[1]
 
+	if s == "" {
+		return 0, "", duration, errors.New("Тип тренеровки: пустая строка")
+	}
 	walkingTime, err := time.ParseDuration(dateSlise[2]) // Продолжительность активности
-	if err != nil {
+	if err != nil || walkingTime <= 0 {
 		return 0, "", duration, errors.New("Не получилось  преобразовать время")
 	}
 
@@ -74,14 +79,14 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 		dist := distance(steps, height)
 		speed := meanSpeed(steps, height, duration)
 		calories, _ := RunningSpentCalories(steps, weight, height, duration)
-		s := fmt.Sprintf("Тип тренировки: %s\nДлительность:  %.2f\nДистанция: %.2f\nСкорость: %.2f\nСожгли калорий: %.2f\n", tipeOfActivity, t, dist, speed, calories)
+		s := fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", tipeOfActivity, t, dist, speed, calories)
 		return s, nil
 
 	case "Ходьба":
 		dist := distance(steps, height)
 		speed := meanSpeed(steps, height, duration)
 		calories, _ := WalkingSpentCalories(steps, weight, height, duration)
-		s := fmt.Sprintf("Тип тренировки: %s\nДлительность:  %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", tipeOfActivity, t, dist, speed, calories)
+		s := fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", tipeOfActivity, t, dist, speed, calories)
 		return s, nil
 
 	}
